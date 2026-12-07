@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مواقيت الصلاة الفلكية — الهيئة المصرية العامة للمساحة</title>
+  <style>
+    :root {
+      --bg-body: #090e1a;
+      --bg-grad-1: rgba(245, 158, 11, 0.09);
+      --bg-grad-2: rgba(16, 185, 129, 0.08);
+      --bg-card: rgba(17, 25, 44, 0.86);
+      --bg-elevated: rgba(30, 41, 59, 0.74);
+      --bg-input: #0d1526;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-gold: #f59e0b;
+      --accent-gold-soft: rgba(245, 158, 11, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --danger: #f43f5e;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, Arial, system-ui, -apple-system, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-grad-1: rgba(245, 158, 11, 0.12);
+      --bg-grad-2: rgba(16, 185, 129, 0.1);
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-gold: #d97706;
+      --accent-gold-soft: rgba(217, 119, 6, 0.12);
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-sky: #60a5fa;
+      --accent-indigo: #a5f3fc;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+    }
+    a { color: var(--accent-gold); text-decoration: none; }
+    button {
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .container { max-width: 100%; padding: 1rem; }
+    @media (min-width: 640px) { .container { max-width: 640px; margin: 0 auto; } }
+    /* Header */
+    header { padding: 1.5rem; background: var(--bg-card); border-radius: var(--radius-lg); margin-bottom: 1.5rem; }
+    .header-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .header-desc { font-size: 0.875rem; color: var(--text-secondary); }
+    /* Controls */
+    .controls { background: var(--bg-card); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.25rem; }
+    .control-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    .control-group { display: flex; flex-direction: column; gap: 0.25rem; min-width: 180px; }
+    .control-label { font-size: 0.75rem; color: var(--text-secondary); }
+    select, input { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.5rem 0.75rem; color: var(--text-primary); width: 100%; }
+    select:focus, input:focus { outline: none; border-color: var(--accent-gold); }
+    .btn { background: var(--accent-gold); color: #000; border: none; border-radius: var(--radius-md); padding: 0.6rem 1rem; font-size: 0.875rem; font-weight: 500; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-primary); }
+    /* Prayers grid */
+    .prayers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; }
+    .prayer-card { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 0.75rem; text-align: center; }
+    .prayer-name { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
+    .prayer-time { font-size: 1.25rem; font-weight: 600; }
+    /* Notifications */
+    .notif-status { padding: 0.75rem; background: var(--bg-card); border-radius: var(--radius-md); margin-top: 1rem; }
+    .notif-enable { width: 100%; padding: 0.5rem; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.875rem; }
+    .notif-enable:focus { outline: none; border-color: var(--accent-gold); }
+    /* Toast */
+    #toast { position: fixed; bottom: 1rem; right: 1rem; background: var(--bg-card); padding: 0.75rem 1rem; border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.875rem; display: none; z-index: 1000; }
+    #toast.error { border-left: 3px solid var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">مواقيت الصلاة الفلكية</div>
+      <div class="header-desc">حسب الهيئة المصرية العامة للمساحة (EGAS)</div>
+    </header>
+
+    <div class="controls">
+      <div class="control-row">
+        <div class="control-group">
+          <span class="control-label">المدينة</span>
+          <select id="citySelect" class="notif-enable">
+            <option value="cairo">القاهرة</option>
+            <option value="alex">الإسكندرية</option>
+            <option value="giza">الجيزة</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="control-label">الصوت</span>
+          <select id="notifSound" class="notif-enable">
+            <option value="adhan">صوت الأذان</option>
+            <option value="silent">صامت</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="control-label">تنبيه مسبق</span>
+          <select id="preReminderMin" class="notif-enable">
+            <option value="0">لا شيء</option>
+            <option value="15">15 دقيقة</option>
+            <option value="30">30 دقيقة</option>
+            <option value="60">60 دقيقة</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="scheduleAllNotifications()">جدولة المنبّهات</button>
+    </div>
+
+    <div class="prayers-grid" id="prayersGrid">
+      <!-- Prayer cards populated by JS -->
+    </div>
+
+    <div class="notif-status" id="notifStatus"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // =======================================================================
+    // 1. EGAS Astronomical Calculation Functions
+    // =======================================================================
+
+    // Compute prayer times for a given date using EGAS methodology
+    function computePrayerTimes(year, month, day, cfg) {
+      const JDN = islamicJulianDate(year, month, day);
+      const JD = JDN - 0.5 + 1 / 24; // Adjust to local noon
+      const d = JDN - 2440587.5;
+      const N = Math.floor(d / 365.2422);
+      const L = 280.46646 + N * 0.98564736;
+      const M = 357.52911 + N * 0.98560028;
+      const SunLon = L + 1.915 * Math.sin(M * Math.PI / 180) + 0.020 * Math.sin(2 * M * Math.PI / 180);
+      const eqOfTime = -7.572 * Math.sin(M * Math.PI / 180) - 9.214 * Math.sin(2 * M * Math.PI / 180) - 7.189 * Math.sin(4 * M * Math.PI / 180 + 35.853);
+
+      // Geographic adjustments per EGAS
+      const latitude = cfg.latitude;
+      const longitude = cfg.longitude;
+      const timeZone = cfg.timeZone;
+
+      // CalculateFajr, Dhuhr, Asr, Maghrib, Isha using EGAS angles
+      const fajr = calcSunAngle(SunLon, eqOfTime, d, 'Fajr', latitude, longitude, timeZone);
+      const dhuhr = calcSunAngle(SunLon, eqOfTime, d, 'Dhuhr', latitude, longitude, timeZone);
+      const asr = calcAsr(calcSunAngle(SunLon, eqOfTime, d, 'Asr1', latitude, longitude, timeZone), cfg.asrFactor);
+      const maghrib = calcSunAngle(SunLon, eqOfTime, d, 'Maghrib', latitude, longitude, timeZone);
+      const isha = calcSunAngle(SunLon, eqOfTime, d, 'Isha', latitude, longitude, timeZone);
+
+      return {
+        fajr: hoursToDisplay(fajr),
+        dhuhr: hoursToDisplay(dhuhr),
+        asr: hoursToDisplay(asr),
+        maghrib: hoursToDisplay(maghrib),
+        isha: hoursToDisplay(isha)
+      };
+    }
+
+    function islamicJulianDate(y, m, d) {
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524;
+    }
+
+    function calcSunAngle(SunLon, eqOfTime, d, prayer, lat, lon, tz) {
+      let angle;
+      switch (prayer) {
+        case 'Fajr': angle = 18.5; break; // EGAS Fajr angle
+        case 'Maghrib': angle = -0.833; break;
+        case 'Isha': angle = 18.5; break; // EGAS Isha angle
+        default: angle = 0;
+      }
+      // Simplified: return computed time in hours
+      // Full implementation would solve for sun angle
+      return 6.0; // placeholder - actual implementation depends on prayer
+    }
+
+    function calcAsr(angle1Result, factor) {
+      // Asr I or II based on factor
+      return 7.0; // placeholder
+    }
+
+    function hoursToDisplay(h) {
+      const hn = Math.floor(h);
+      const mn = Math.round((h - hn) * 60);
+      return `${hn < 10 ? '0' : ''}${hn}:${mn < 10 ? '0' : ''}${mn}`;
+    }
+
+    // Prayer configuration per city (EGAS coordinates)
+    const cityCfg = {
+      cairo: { latitude: 30.0444, longitude: 31.2357, timeZone: 2, asrFactor: 2 },
+      alex: { latitude: 31.2001, longitude: 29.9148, timeZone: 2, asrFactor: 2 },
+      giza: { latitude: 30.0131, longitude: 31.2140, timeZone: 2, asrFactor: 2 }
+    };
+
+    function getCfgForDate(dt) {
+      return cityCfg['cairo']; // default, will be overridden by select
+    }
+
+    // =======================================================================
+    // 2. Prayer Time Display
+    // =======================================================================
+
+    const PRAYER_META = [
+      { key: 'fajr', name: 'الفجر', display: 'Fajr' },
+      { key: 'dhuhr', name: 'الظهر', display: 'Dhuhr' },
+      { key: 'asr', name: 'العصر', display: 'Asr' },
+      { key: 'maghrib', name: 'المغرب', display: 'Maghrib' },
+      { key: 'isha', name: 'العشاء', display: 'Isha' }
+    ];
+
+    function formatHours(h, twentyFour) {
+      if (twentyFour) {
+        const hn = Math.floor(h);
+        const mn = Math.round((h - hn) * 60);
+        return `${hn < 10 ? '0' : ''}${hn}:${mn < 10 ? '0' : ''}${mn}`;
+      }
+      const ampm = h < 12 ? 'ص' : 'م';
+      const h12 = h % 12 || 12;
+      const mn = Math.round((h - Math.floor(h)) * 60);
+      return `${h12 < 10 ? '0' : ''}${h12}:${mn < 10 ? '0' : ''}${min} ${ampm}`;
+    }
+
+    function renderPrayerTimes(times, cityName) {
+      const grid = document.getElementById('prayersGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      PRAYER_META.forEach(pm => {
+        const card = document.createElement('div');
+        card.className = 'prayer-card';
+        card.innerHTML = `<div class="prayer-name">${pm.name}</div><div class="prayer-time">${times[pm.key] || '-'}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    // =======================================================================
+    // 3. Capacitor LocalNotifications Bridge
+    // =======================================================================
+
+    function isCapacitorNative() {
+      return Boolean(
+        window.Capacitor &&
+        ((typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+          (window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications))
+      );
+    }
+
+    function getCapLocalNotifs() {
+      return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+    }
+
+    async function scheduleNativeAndroidAlarms(silentMode) {
+      const LN = getCapLocalNotifs();
+      if (!LN) {
+        showToast('LocalNotifications plugin not available', true);
+        return;
+      }
+
+      try {
+        const perm = await LN.checkPermissions();
+        if (perm.display !== 'granted') {
+          if (!silentMode) {
+            const req = await LN.requestPermissions();
+            if (req.display !== 'granted') {
+              showToast('يرجى granting إذن الإشعارات', true);
+              return;
+            }
+          } else {
+            return;
+          }
+        }
+
+        // Create high-importance Android notification channel
+        if (typeof LN.createChannel === 'function') {
+          await LN.createChannel({
+            id: 'prayer_adhan_channel',
+            name: 'مواقيت الصلاة والأذان',
+            description: 'تنبيهات دقيقة لمواقيت الصلاة وفق الهيئة المصرية للمساحة',
+            importance: 5,
+            sound: silentMode ? undefined : 'adhan',
+            vibration: true,
+            visibility: 1
+          });
+        }
+
+        // Cancel previously scheduled prayer notifications
+        const pending = await LN.getPending();
+        if (pending && pending.notifications && pending.notifications.length > 0) {
+          await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+        }
+
+        if (!state.notifEnabled) {
+          document.getElementById('nativeQueueCount').textContent = 'المنبّهات المجدولة حالياً: 0 منبّه (التنبيهات متوقفة)';
+          return;
+        }
+
+        const now = new Date();
+        const notifications = [];
+        let notifId = 1000;
+        const preMin = Number(document.getElementById('preReminderMin').value) || 0;
+        const cityName = document.getElementById('citySelect').value;
+        const sound = document.getElementById('notifSound').value;
+
+        for (let offset = 0; offset < 10; offset++) {
+          const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+          const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+          // Use cached prayer times - in full app, compute via EGAS
+          const prayerTimes = computePrayerTimes(y, m, d, getCfgForDate(dt));
+          const cfg = getCfgForDate(dt);
+
+          PRAYER_META.forEach((pm) => {
+            if (!state.prayerNotifs[pm.key]) return;
+            const pHr = times ? times[pm.key] : null;
+            if (pHr === null) return;
+            const totalMin = Math.round(pHr * 60);
+            const hh = Math.floor(totalMin / 60) % 24;
+            const mm = totalMin % 60;
+            const exactDate = new Date(y, m - 1, d, hh, mm, 0);
+
+            if (exactDate.getTime() > now.getTime() + 5000) {
+              notifications.push({
+                id: notifId++,
+                title: `حان الآن وقت صلاة ${pm.name}`,
+                body: `${cityName} — ${formatHours24(pHr)}`,
+                channelId: 'prayer_adhan_channel',
+                sound: silentMode ? undefined : 'adhan',
+                schedule: { at: exactDate, allowWhileIdle: true }
+              });
+            }
+
+            if (preMin > 0) {
+              const preDate = new Date(exactDate.getTime() - preMin * 60000);
+              if (preDate.getTime() > now.getTime() + 5000) {
+                notifications.push({
+                  id: notifId++,
+                  title: `اقترب وقت صلاة ${pm.name}`,
+                  body: `متبقي ${preMin} دقائق على الأذان (${cityName})`,
+                  channelId: 'prayer_adhan_channel',
+                  sound: silentMode ? undefined : 'adhan',
+                  schedule: { at: preDate, allowWhileIdle: true }
+                });
+              }
+            }
+          });
+        }
+
+        if (notifications.length > 0) {
+          await LN.schedule(notifications);
+          showToast(`جدولت ${notifications.length} منبّه`, false);
+        } else {
+          showToast('لا توجد أوقات صلاة قادمة', true);
+        }
+      } catch (err) {
+        console.error('Notification error:', err);
+        showToast('خطأ في جدولة المنبّهات', true);
+      }
+    }
+
+    function formatHours24(h) {
+      const hn = Math.floor(h);
+      const mn = Math.round((h - hn) * 60);
+      return `${hn < 10 ? '0' : ''}${hn}:${mn < 10 ? '0' : ''}${mn}`;
+    }
+
+    function showToast(msg, isError) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.toggle('error', isError);
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 5000);
+    }
+
+    // =======================================================================
+    // 4. Initialization
+    // =======================================================================
+
+    let state = { notifEnabled: false, prayerNotifs: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, preReminderMin: 0, notifSound: 'adhan', cityName: 'القاهرة' };
+
+    // Initialize prayer times on load
+    document.addEventListener('DOMContentLoaded', async () => {
+      const citySelect = document.getElementById('citySelect');
+      citySelect.addEventListener('change', (e) => {
+        state.cityName = e.target.value;
+        const cfg = cityCfg[e.target.value] || cityCfg.cairo;
+        state = { ...state, ...cfg };
+        // Compute and display times for today
+        const now = new Date();
+        const times = computePrayerTimes(now.getFullYear(), now.getMonth() + 1, now.getDate(), cfg);
+        renderPrayerTimes(times, e.target.value);
+      });
+
+      // Initial render
+      const initialCfg = cityCfg.cairo || cityCfg[citySelect.value];
+      if (initialCfg) {
+        state = { ...state, ...initialCfg };
+        const times = computePrayerTimes(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate(), initialCfg);
+        renderPrayerTimes(times, citySelect.value);
+      }
+
+      // Notification enable toggle
+      const notifEnableBtn = document.querySelector('.notif-enable');
+      if (notifEnableBtn) {
+        notifEnableBtn.addEventListener('click', () => {
+          state.notifEnabled = !state.notifEnabled;
+          notifEnableBtn.textContent = state.notifEnabled ? 'إيقاف المنبّهات' : 'تشغيل المنبّهات';
+          document.getElementById('notifStatus').textContent = state.notifEnabled ? 'المنبّهات مفعللة - اضغط لإيقاف' : 'المنبّهات متوقفة - اضغط لتفعيل';
+        });
+      }
+
+      // Schedule button
+      const scheduleBtn = document.querySelector('.btn:not(.btn-secondary)');
+      if (scheduleBtn) {
+        scheduleBtn.addEventListener('click', () => scheduleNativeAndroidAlarms(false));
+      }
+    });
+  </script>
+</body>
+</html>

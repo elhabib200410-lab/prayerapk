@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مواقيت الصلاة الفلكية — الهيئة المصرية العامة للمساحة</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% Offline System Arabic Stack)
+       ========================================================================= */
+    :root {
+      --bg-body: #090e1a;
+      --bg-grad-1: rgba(245, 158, 11, 0.09);
+      --bg-grad-2: rgba(16, 185, 129, 0.08);
+      --bg-card: rgba(17, 25, 44, 0.86);
+      --bg-elevated: rgba(30, 41, 59, 0.74);
+      --bg-input: #0d1526;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-gold: #f59e0b;
+      --accent-gold-soft: rgba(245, 158, 11, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --danger: #f43f5e;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, Arial, system-ui, -apple-system, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-grad-1: rgba(245, 158, 11, 0.12);
+      --bg-grad-2: rgba(16, 185, 129, 0.1);
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-gold: #d97706;
+      --accent-gold-soft: rgba(217, 119, 6, 0.12);
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.12);
+      --accent-sky: #0284c7;
+      --accent-indigo: #4f46e5;
+      --shadow-card: 0 10px 26px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    /* =========================================================================
+       2. BASE & LAYOUT
+       ========================================================================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 42%),
+        radial-gradient(circle at 88% 18%, var(--bg-grad-2), transparent 42%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .section-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3. BUTTONS, INPUTS & BADGES
+       ========================================================================= */
+    button, select, input {
+      font-family: inherit;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--accent-gold); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090e1a;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: transparent; }
+
+    .btn-emerald {
+      background: var(--accent-emerald-soft);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: var(--accent-emerald);
+    }
+
+    .btn-sky {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent-sky);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      min-height: 35px;
+      border-radius: var(--radius-sm);
+    }
+
+    .input, .select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      min-height: 40px;
+      outline: none;
+      transition: border-color 0.18s ease;
+      width: 100%;
+    }
+    .input:focus, .select:focus { border-color: var(--accent-gold); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+    }
+
+    .pill-emerald {
+      background: var(--accent-emerald-soft);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+
+    .pill-gold {
+      background: var(--accent-gold-soft);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       4. HEADER & LOCATION BAR
+       ========================================================================= */
+    .header-card { display: flex; flex-direction: column; gap: 12px; }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(16, 185, 129, 0.2));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.28rem; font-weight: 800; line-height: 1.25; }
+    .brand p { font-size: 0.82rem; color: var(--text-secondary); }
+    .header-toggles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .location-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-toast {
+      font-size: 0.84rem;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      display: none;
+    }
+    .status-toast.error {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.34);
+    }
+    .status-toast.show { display: block; }
+
+    /* =========================================================================
+       5. HERO COUNTDOWN & COMPACT TELEMETRY
+       ========================================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .hero-main { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .countdown-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .countdown-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .countdown-timer {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: right;
+      color: var(--accent-gold);
+      line-height: 1.1;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .tele-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .tele-label { font-size: 0.78rem; color: var(--text-secondary); }
+    .tele-value { font-size: 1.06rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tele-sub { font-size: 0.75rem; color: var(--accent-gold); }
+
+    /* =========================================================================
+       6. PRAYER TIMES CARDS (WITH PER-PRAYER BELL TOGGLE)
+       ========================================================================= */
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    .prayer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 10px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .prayer-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .prayer-card.active {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), rgba(17, 25, 44, 0.94));
+      border: 1.5px solid var(--accent-emerald);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.22);
+    }
+    [data-theme="light"] .prayer-card.active {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), #ffffff);
+    }
+    .prayer-card.active::before {
+      content: "القادمة";
+      position: absolute;
+      top: -10px;
+      background: var(--accent-emerald);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .bell-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .bell-btn.on {
+      background: var(--accent-gold-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--accent-gold);
+    }
+    .bell-btn.off {
+      opacity: 0.45;
+      filter: grayscale(1);
+    }
+
+    .prayer-icon { font-size: 1.35rem; line-height: 1; margin-top: 4px; }
+    .prayer-name { font-size: 0.96rem; font-weight: 700; }
+    .prayer-time {
+      font-size: 1.32rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      color: var(--accent-gold);
+    }
+    .prayer-card.active .prayer-time { color: var(--accent-emerald); }
+    .prayer-angle {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       7. DUAL-MODE SMART NOTIFICATION CENTER
+       ========================================================================= */
+    .notif-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .notif-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .notif-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      gap: 10px;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+    .native-panel {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       8. NAVIGATION TABS (SOLAR / QIBLA / MONTHLY / SETTINGS)
+       ========================================================================= */
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090e1a;
+      border-color: transparent;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Solar Visualizer */
+    .solar-svg-wrap {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .solar-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .slider-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+    .slider-range {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+      direction: ltr;
+    }
+    .detail-tele-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Qibla Compass */
+    .qibla-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .qibla-dial-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .qibla-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    /* Monthly Schedule */
+    .month-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: center;
+      min-width: 640px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    tr.today-row { background: var(--accent-emerald-soft); font-weight: 700; }
+    tr.today-row td { color: var(--accent-emerald); }
+
+    /* Settings */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+    .adjust-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      padding: 8px 0;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent-gold); }
+
+    .date-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 0 22px;
+    }
+
+    /* =========================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .prayers-grid { grid-template-columns: repeat(3, 1fr); }
+      .notif-grid { grid-template-columns: 1fr; }
+      .detail-tele-grid { grid-template-columns: repeat(2, 1fr); }
+      .qibla-layout { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: repeat(2, 1fr); }
+      .adjust-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 12px; gap: 14px; }
+      .location-bar { grid-template-columns: 1fr; }
+      .prayers-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-tele-grid { grid-template-columns: 1fr; }
+      .qibla-stats { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .adjust-grid { grid-template-columns: repeat(2, 1fr); }
+      .countdown-timer { font-size: 1.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- =====================================================================
+         1. HEADER & LOCATION BAR
+         ===================================================================== -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">☀️</div>
+          <div>
+            <h1>مواقيت الصلاة الفلكية</h1>
+            <p>الهيئة المصرية العامة للمساحة (EGAS) — حساب فلكي أوفلاين 100%</p>
+          </div>
+        </div>
+        <div class="header-toggles">
+          <button id="btnFormatToggle" class="btn btn-sm">نظام 12 ساعة</button>
+          <button id="btnThemeToggle" class="btn btn-sm">☀️ نهاري</button>
+        </div>
+      </div>
+
+      <div class="location-bar">
+        <select id="citySelect" class="select" aria-label="اختيار المدينة المصرية"></select>
+        <button id="btnGPS" class="btn btn-primary">📍 تحديد موقعي (GPS)</button>
+      </div>
+      <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+    </header>
+
+    <!-- =====================================================================
+         2. HERO DASHBOARD
+         ===================================================================== -->
+    <section class="card hero-grid">
+      <div class="hero-main">
+        <div class="meta-row">
+          <span class="pill" id="metaCity">📍 أسيوط</span>
+          <span class="pill" id="metaCoords" dir="ltr">27.1809° N, 31.1837° E</span>
+          <span class="pill" id="metaGregorian">—</span>
+          <span class="pill pill-gold" id="metaHijri">—</span>
+        </div>
+
+        <div class="countdown-box">
+          <div class="countdown-top">
+            <span class="pill pill-emerald" id="nextPrayerBadge">الصلاة القادمة: —</span>
+            <span id="nextPrayerTimeLabel" style="font-weight:700; font-size:0.95rem; color:var(--text-secondary);">—</span>
+          </div>
+          <div class="countdown-timer" id="countdownTimer">00:00:00</div>
+          <div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-labels">
+              <span id="prevPrayerLabel">السابقة: —</span>
+              <span id="progressPctLabel">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-chip">
+          <span class="tele-label">زاوية ارتفاع الشمس</span>
+          <span class="tele-value" id="teleAltitude" dir="ltr">—</span>
+          <span class="tele-sub" id="teleHorizonState">—</span>
+        </div>
+        <div class="tele-chip">
+          <span class="tele-label">سمت الشمس (Azimuth)</span>
+          <span class="tele-value" id="teleAzimuth" dir="ltr">—</span>
+          <span class="tele-sub" id="teleAzimuthDir">—</span>
+        </div>
+        <div class="tele-chip">
+          <span class="tele-label">وقت الزوال (الظهر)</span>
+          <span class="tele-value" id="teleNoon" dir="ltr">—</span>
+          <span class="tele-sub" id="teleTZLabel">التوقيت: UTC+2</span>
+        </div>
+        <div class="tele-chip">
+          <span class="tele-label">طول النهار</span>
+          <span class="tele-value" id="teleDaylight">—</span>
+          <span class="tele-sub" id="teleMidnightSub">منتصف الليل: —</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. PRAYER TIMES CARDS (6 CARDS WITH QUICK BELL TOGGLES)
+         ===================================================================== -->
+    <section class="prayers-grid" id="prayersGrid" aria-label="مواقيت الصلوات الست"></section>
+
+    <!-- =====================================================================
+         4. DUAL-MODE SMART NOTIFICATION CENTER
+         ===================================================================== -->
+    <section class="card" id="notifCenter">
+      <div class="notif-header">
+        <div class="section-title" style="margin-bottom:0;">
+          <span class="dot"></span>
+          <span>مركز التنبيهات الذكي (اللابتوب + أندرويد APK)</span>
+        </div>
+        <span id="envModeBadge" class="pill pill-gold">جارٍ اكتشاف البيئة...</span>
+      </div>
+
+      <div class="notif-grid">
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:700; font-size:0.9rem;">تفعيل تنبيهات الصلاة</div>
+            <div id="permStatusText" style="font-size:0.76rem; color:var(--text-secondary);">حالة الإذن: —</div>
+          </div>
+          <input type="checkbox" id="chkMasterNotif" aria-label="تفعيل تنبيهات الصلاة" />
+        </div>
+
+        <div class="field">
+          <label for="selPreReminder">التذكير قبل الأذان</label>
+          <select id="selPreReminder" class="select">
+            <option value="0">بدون تذكير مسبق</option>
+            <option value="5">قبل 5 دقائق</option>
+            <option value="10">قبل 10 دقائق</option>
+            <option value="15">قبل 15 دقيقة</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selNotifSound">نغمة التنبيه</label>
+          <select id="selNotifSound" class="select">
+            <option value="melodic">نغمة أذان هادئة (توليد صوتي)</option>
+            <option value="short">نغمة تنبيه قصيرة</option>
+            <option value="silent">صامت (إشعار فقط)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="notif-actions">
+        <button id="btnRequestPerm" class="btn btn-emerald btn-sm">🔔 طلب إذن الإشعارات</button>
+        <button id="btnTestNotif" class="btn btn-primary btn-sm">🔊 اختبار التنبيه والصوت</button>
+        <button id="btnExportICSQuick" class="btn btn-sky btn-sm">📆 تصدير إشعارات الشهر للتقويم (.ics)</button>
+      </div>
+
+      <!-- Native Android Capacitor Panel (Shown automatically inside APK) -->
+      <div id="nativeAndroidPanel" class="native-panel" style="display:none;">
+        <div>
+          <div style="font-weight:700; color:var(--accent-emerald); font-size:0.92rem;">محرك منبّهات أندرويد الأصلي نشط (Exact Alarms)</div>
+          <div id="nativeQueueCount" style="font-size:0.8rem; color:var(--text-secondary);">المنبّهات المجدولة حالياً: 0 منبّه</div>
+        </div>
+        <button id="btnRescheduleNative" class="btn btn-emerald btn-sm">🔄 إعادة جدولة منبّهات 10 أيام</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. TABBED WORKSPACE (SOLAR PATH / QIBLA / MONTHLY / SETTINGS)
+         ===================================================================== -->
+    <section class="card">
+      <div class="date-nav-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button id="btnPrevDay" class="btn btn-sm">◀ السابق</button>
+          <button id="btnToday" class="btn btn-sm btn-emerald">اليوم</button>
+          <button id="btnNextDay" class="btn btn-sm">التالي ▶</button>
+          <input type="date" id="datePicker" class="input" style="width:auto; min-height:35px; padding:5px 10px;" aria-label="اختيار التاريخ" />
+        </div>
+        <span id="lastThirdPill" class="pill">✨ الثلث الأخير من الليل: —</span>
+      </div>
+
+      <div class="tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="solar">☀️ مسار الشمس</button>
+        <button class="tab-btn" data-tab="qibla">🧭 بوصلة القبلة</button>
+        <button class="tab-btn" data-tab="monthly">📅 الإمساكية الشهرية</button>
+        <button class="tab-btn" data-tab="settings">⚙️ الإعدادات الفلكية</button>
+      </div>
+
+      <!-- TAB 1: SOLAR PATH VISUALIZER -->
+      <div id="tab-solar" class="tab-pane active">
+        <div class="solar-svg-wrap">
+          <svg id="solarSvg" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مخطط مسار الشمس خلال 24 ساعة"></svg>
+        </div>
+
+        <div class="slider-controls">
+          <label for="simSlider" style="font-size:0.86rem; font-weight:700;">محاكاة الوقت (24 ساعة):</label>
+          <input type="range" id="simSlider" class="slider-range" min="0" max="1439" value="720" />
+          <span id="simReadout" style="font-size:0.86rem; font-weight:700; color:var(--accent-gold); min-width:125px; text-align:center;">الآن</span>
+          <button id="btnResetNow" class="btn btn-sm btn-emerald">العودة للوقت الحالي</button>
+        </div>
+
+        <div class="detail-tele-grid">
+          <div class="tele-chip">
+            <span class="tele-label">ميل الشمس (Declination δ)</span>
+            <span class="tele-value" id="detDecl" dir="ltr">—</span>
+          </div>
+          <div class="tele-chip">
+            <span class="tele-label">معادلة الزمن (Equation of Time)</span>
+            <span class="tele-value" id="detEoT" dir="ltr">—</span>
+          </div>
+          <div class="tele-chip">
+            <span class="tele-label">نسبة طول الظل (Shadow Ratio)</span>
+            <span class="tele-value" id="detShadow" dir="ltr">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: QIBLA COMPASS -->
+      <div id="tab-qibla" class="tab-pane">
+        <div class="qibla-layout">
+          <div class="qibla-dial-box">
+            <div id="qiblaSvgContainer" style="width:220px; height:220px;"></div>
+            <button id="btnSensorToggle" class="btn btn-emerald btn-sm">🧭 تفعيل حساس البوصلة (الموبايل)</button>
+            <span id="sensorStatus" style="font-size:0.76rem; color:var(--text-secondary); text-align:center;">البوصلة ثابتة نحو الشمال الحقيقي</span>
+          </div>
+
+          <div class="qibla-stats">
+            <div class="tele-chip">
+              <span class="tele-label">زاوية القبلة من الشمال الحقيقي</span>
+              <span class="tele-value" id="qiblaBearingVal" dir="ltr">—</span>
+              <span class="tele-sub" id="qiblaDirText">—</span>
+            </div>
+            <div class="tele-chip">
+              <span class="tele-label">المسافة إلى الكعبة المشرفة</span>
+              <span class="tele-value" id="qiblaDistVal">—</span>
+              <span class="tele-sub">خط الدائرة العظمى (Great Circle)</span>
+            </div>
+            <div class="tele-chip">
+              <span class="tele-label">إحداثيات موقعك</span>
+              <span class="tele-value" id="qiblaMyCoords" dir="ltr" style="font-size:0.95rem;">—</span>
+              <span class="tele-sub" id="qiblaMyCity">—</span>
+            </div>
+            <div class="tele-chip">
+              <span class="tele-label">إحداثيات الكعبة المشرفة</span>
+              <span class="tele-value" dir="ltr" style="font-size:0.95rem;">21.4225° N, 39.8262° E</span>
+              <span class="tele-sub">مكة المكرمة</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MONTHLY SCHEDULE -->
+      <div id="tab-monthly" class="tab-pane">
+        <div class="month-toolbar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button id="btnPrevMonth" class="btn btn-sm">◀ الشهر السابق</button>
+            <span id="monthTitle" style="font-weight:800; font-size:0.98rem; padding:0 6px;">—</span>
+            <button id="btnNextMonth" class="btn btn-sm">الشهر التالي ▶</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnExportCSV" class="btn btn-sm btn-primary">⬇️ تصدير CSV</button>
+            <button id="btnExportICSTab" class="btn btn-sm btn-sky">📆 تصدير للتقويم (.ics)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اليوم</th>
+                <th>التاريخ</th>
+                <th>الفجر</th>
+                <th>الشروق</th>
+                <th>الظهر</th>
+                <th>العصر</th>
+                <th>المغرب</th>
+                <th>العشاء</th>
+              </tr>
+            </thead>
+            <tbody id="monthTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: ASTRONOMICAL SETTINGS -->
+      <div id="tab-settings" class="tab-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <span style="font-weight:700; font-size:0.96rem;">ضبط الإحداثيات والزوايا الفلكية</span>
+          <button id="btnResetEGAS" class="btn btn-sm btn-emerald">استعادة معايير الهيئة المصرية</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="inpLat">خط العرض (Latitude °N)</label>
+            <input type="number" step="0.0001" id="inpLat" class="input" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="inpLon">خط الطول (Longitude °E)</label>
+            <input type="number" step="0.0001" id="inpLon" class="input" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="inpElev">الارتفاع عن سطح البحر (متر)</label>
+            <input type="number" step="1" min="0" max="5000" id="inpElev" class="input" dir="ltr" />
+          </div>
+
+          <div class="field">
+            <label for="selTZ">المنطقة الزمنية</label>
+            <select id="selTZ" class="select">
+              <option value="auto">تلقائي من الجهاز (دقيق مع التوقيت الصيفي)</option>
+              <option value="2">التوقيت الشتوي لمصر (UTC+2)</option>
+              <option value="3">التوقيت الصيفي لمصر (UTC+3)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="selAsr">مذهب حساب العصر</label>
+            <select id="selAsr" class="select">
+              <option value="1">الجمهور / الشافعي (ظل المثل 1× — الهيئة المصرية)</option>
+              <option value="2">الحنفي (ظل المثلين 2×)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>تصحيح ارتفاع الأفق (Elevation Dip)</label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkElevDip" />
+              <span>تطبيق (-0.0347 × √الارتفاع)</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="inpFajrAngle">زاوية الفجر تحت الأفق (°)</label>
+            <input type="number" step="0.1" min="10" max="25" id="inpFajrAngle" class="input" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="inpIshaAngle">زاوية العشاء تحت الأفق (°)</label>
+            <input type="number" step="0.1" min="10" max="25" id="inpIshaAngle" class="input" dir="ltr" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <span style="font-size:0.84rem; font-weight:700; color:var(--text-secondary);">احتياط الدقائق لكل صلاة (-10 إلى +10 دقيقة):</span>
+          <div class="adjust-grid">
+            <div class="field"><label for="adjFajr">الفجر</label><input type="number" min="-10" max="10" id="adjFajr" class="input" dir="ltr" /></div>
+            <div class="field"><label for="adjSunrise">الشروق</label><input type="number" min="-10" max="10" id="adjSunrise" class="input" dir="ltr" /></div>
+            <div class="field"><label for="adjDhuhr">الظهر</label><input type="number" min="-10" max="10" id="adjDhuhr" class="input" dir="ltr" /></div>
+            <div class="field"><label for="adjAsr">العصر</label><input type="number" min="-10" max="10" id="adjAsr" class="input" dir="ltr" /></div>
+            <div class="field"><label for="adjMaghrib">المغرب</label><input type="number" min="-10" max="10" id="adjMaghrib" class="input" dir="ltr" /></div>
+            <div class="field"><label for="adjIsha">العشاء</label><input type="number" min="-10" max="10" id="adjIsha" class="input" dir="ltr" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      تطبيق أوفلاين 100% — محرك Jean Meeus / NOAA الفلكي بضوابط الهيئة المصرية العامة للمساحة (الفجر -19.5° | العشاء -17.5° | العصر 1×).
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. EGYPTIAN CITIES DATABASE (26 MAJOR CITIES)
+         ======================================================================= */
+      const EGYPT_CITIES = [
+        { id: 'assiut', name: 'أسيوط', lat: 27.1809, lon: 31.1837, elev: 70 },
+        { id: 'cairo', name: 'القاهرة', lat: 30.0444, lon: 31.2357, elev: 23 },
+        { id: 'alexandria', name: 'الإسكندرية', lat: 31.2001, lon: 29.9187, elev: 5 },
+        { id: 'giza', name: 'الجيزة', lat: 30.0131, lon: 31.2089, elev: 20 },
+        { id: 'minya', name: 'المنيا', lat: 28.1099, lon: 30.7503, elev: 41 },
+        { id: 'sohag', name: 'سوهاج', lat: 26.5569, lon: 31.6948, elev: 61 },
+        { id: 'qena', name: 'قنا', lat: 26.1551, lon: 32.7160, elev: 75 },
+        { id: 'luxor', name: 'الأقصر', lat: 25.6872, lon: 32.6396, elev: 80 },
+        { id: 'aswan', name: 'أسوان', lat: 24.0889, lon: 32.8998, elev: 108 },
+        { id: 'mansoura', name: 'المنصورة', lat: 31.0409, lon: 31.3785, elev: 12 },
+        { id: 'tanta', name: 'طنطا', lat: 30.7865, lon: 31.0004, elev: 14 },
+        { id: 'zagazig', name: 'الزقازيق', lat: 30.5877, lon: 31.5020, elev: 13 },
+        { id: 'damietta', name: 'دمياط', lat: 31.4175, lon: 31.8144, elev: 4 },
+        { id: 'portsaid', name: 'بورسعيد', lat: 31.2653, lon: 32.3019, elev: 2 },
+        { id: 'ismailia', name: 'الإسماعيلية', lat: 30.5965, lon: 32.2715, elev: 13 },
+        { id: 'suez', name: 'السويس', lat: 29.9668, lon: 32.5498, elev: 6 },
+        { id: 'fayoum', name: 'الفيوم', lat: 29.3084, lon: 30.8428, elev: 24 },
+        { id: 'benisuef', name: 'بني سويف', lat: 29.0661, lon: 31.0994, elev: 31 },
+        { id: 'damanhour', name: 'دمنهور', lat: 31.0341, lon: 30.4682, elev: 7 },
+        { id: 'kafrsheikh', name: 'كفر الشيخ', lat: 31.1107, lon: 30.9388, elev: 9 },
+        { id: 'shibinkom', name: 'شبين الكوم', lat: 30.5503, lon: 31.0106, elev: 15 },
+        { id: 'banha', name: 'بنها', lat: 30.4660, lon: 31.1848, elev: 16 },
+        { id: 'hurghada', name: 'الغردقة', lat: 27.2579, lon: 33.8116, elev: 14 },
+        { id: 'sharm', name: 'شرم الشيخ', lat: 27.9158, lon: 34.3300, elev: 25 },
+        { id: 'matrouh', name: 'مرسى مطروح', lat: 31.3543, lon: 27.2373, elev: 12 },
+        { id: 'arish', name: 'العريش', lat: 31.1321, lon: 33.8033, elev: 17 }
+      ];
+
+      const PRAYER_META = [
+        { key: 'fajr', name: 'الفجر', icon: '🌌' },
+        { key: 'sunrise', name: 'الشروق', icon: '🌅' },
+        { key: 'dhuhr', name: 'الظهر', icon: '☀️' },
+        { key: 'asr', name: 'العصر', icon: '🌤️' },
+        { key: 'maghrib', name: 'المغرب', icon: '🌇' },
+        { key: 'isha', name: 'العشاء', icon: '🌙' }
+      ];
+
+      /* =======================================================================
+         2. ASTRONOMICAL ENGINE (Jean Meeus / NOAA + 2-Pass Refinement)
+         ======================================================================= */
+      const D2R = Math.PI / 180;
+      const R2D = 180 / Math.PI;
+
+      function normalizeDeg(deg) {
+        let r = deg % 360;
+        return r < 0 ? r + 360 : r;
+      }
+
+      function getJulianDay(year, month, day, utcHours) {
+        let y = year, m = month;
+        if (m <= 2) { y -= 1; m += 12; }
+        const A = Math.floor(y / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + utcHours / 24.0 + B - 1524.5;
+      }
+
+      function getSolarPosition(jd) {
+        const T = (jd - 2451545.0) / 36525.0;
+        const L0 = normalizeDeg(280.46646 + T * (36000.76983 + 0.0003032 * T));
+        const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+        const Mrad = M * D2R;
+        const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+
+        const C =
+          Math.sin(Mrad) * (1.914602 - T * (0.004817 + 0.000014 * T)) +
+          Math.sin(2 * Mrad) * (0.019993 - 0.000101 * T) +
+          Math.sin(3 * Mrad) * 0.000289;
+
+        const trueLong = L0 + C;
+        const omega = 125.04 - 1934.136 * T;
+        const lambda = trueLong - 0.00569 - 0.00478 * Math.sin(omega * D2R);
+
+        const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+        const eps = eps0 + 0.00256 * Math.cos(omega * D2R);
+
+        const sinDecl = Math.sin(eps * D2R) * Math.sin(lambda * D2R);
+        const decl = Math.asin(Math.max(-1, Math.min(1, sinDecl))) * R2D;
+
+        const y = Math.pow(Math.tan((eps * D2R) / 2), 2);
+        const L0rad = L0 * D2R;
+        const eotRad =
+          y * Math.sin(2 * L0rad) -
+          2 * e * Math.sin(Mrad) +
+          4 * e * y * Math.sin(Mrad) * Math.cos(2 * L0rad) -
+          0.5 * y * y * Math.sin(4 * L0rad) -
+          1.25 * e * e * Math.sin(2 * Mrad);
+        const eotMinutes = 4 * eotRad * R2D;
+
+        return { decl, eotMinutes };
+      }
+
+      function getSunAltAz(year, month, day, localHours, tzOffset, lat, lon) {
+        const utcHours = localHours - tzOffset;
+        const jd = getJulianDay(year, month, day, utcHours);
+        const sp = getSolarPosition(jd);
+
+        let tst = (utcHours * 60 + sp.eotMinutes + 4 * lon) % 1440;
+        if (tst < 0) tst += 1440;
+        const ha = tst / 4 - 180;
+
+        const latRad = lat * D2R, declRad = sp.decl * D2R, haRad = ha * D2R;
+        const sinAlt = Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad) * Math.cos(haRad);
+        const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * R2D;
+
+        const cosAlt = Math.cos(alt * D2R);
+        let az = 0;
+        if (Math.abs(cosAlt) > 1e-6) {
+          const cosAz = (Math.sin(declRad) - Math.sin(latRad) * sinAlt) / (Math.cos(latRad) * cosAlt);
+          az = Math.acos(Math.max(-1, Math.min(1, cosAz))) * R2D;
+          if (ha > 0) az = 360 - az;
+        }
+
+        const shadowRatio = alt > 0.15 ? 1 / Math.tan(alt * D2R) : null;
+        return { alt, az, decl: sp.decl, eotMinutes: sp.eotMinutes, shadowRatio };
+      }
+
+      function hourAngleForAltitude(lat, decl, altDeg) {
+        const cosH =
+          (Math.sin(altDeg * D2R) - Math.sin(lat * D2R) * Math.sin(decl * D2R)) /
+          (Math.cos(lat * D2R) * Math.cos(decl * D2R));
+        if (cosH < -1 || cosH > 1) return null;
+        return (Math.acos(cosH) * R2D) / 15.0;
+      }
+
+      function computePrayerTimes(year, month, day, cfg) {
+        const { lat, lon, elev, tzOffset, fajrAngle, ishaAngle, asrFactor, useElevDip, adj } = cfg;
+        const horizonAlt = -0.8333 - (useElevDip && elev > 0 ? 0.0347 * Math.sqrt(elev) : 0);
+
+        function evalAt(approxLocalHour) {
+          const jd = getJulianDay(year, month, day, approxLocalHour - tzOffset);
+          const sp = getSolarPosition(jd);
+          const dhuhr = 12 + tzOffset - lon / 15.0 - sp.eotMinutes / 60.0;
+          return { sp, dhuhr };
+        }
+
+        // Pass 1: Initial estimates at local noon
+        const n1 = evalAt(12);
+        const haF1 = hourAngleForAltitude(lat, n1.sp.decl, -fajrAngle);
+        const haS1 = hourAngleForAltitude(lat, n1.sp.decl, horizonAlt);
+        const asrAlt1 = Math.atan(1 / (asrFactor + Math.tan(Math.abs(lat - n1.sp.decl) * D2R))) * R2D;
+        const haA1 = hourAngleForAltitude(lat, n1.sp.decl, asrAlt1);
+        const haI1 = hourAngleForAltitude(lat, n1.sp.decl, -ishaAngle);
+
+        const est = {
+          fajr: haF1 !== null ? n1.dhuhr - haF1 : 5,
+          sunrise: haS1 !== null ? n1.dhuhr - haS1 : 6,
+          dhuhr: n1.dhuhr,
+          asr: haA1 !== null ? n1.dhuhr + haA1 : 15,
+          maghrib: haS1 !== null ? n1.dhuhr + haS1 : 18,
+          isha: haI1 !== null ? n1.dhuhr + haI1 : 19.5
+        };
+
+        // Pass 2: Iterative refinement at each prayer's exact timestamp
+        const rF = evalAt(est.fajr);
+        const haF2 = hourAngleForAltitude(lat, rF.sp.decl, -fajrAngle);
+        const fajr = haF2 !== null ? rF.dhuhr - haF2 : null;
+
+        const rR = evalAt(est.sunrise);
+        const haR2 = hourAngleForAltitude(lat, rR.sp.decl, horizonAlt);
+        const sunrise = haR2 !== null ? rR.dhuhr - haR2 : null;
+
+        const rD = evalAt(est.dhuhr);
+        const dhuhr = rD.dhuhr;
+        const dhuhrPeakAlt = 90 - Math.abs(lat - rD.sp.decl);
+
+        const rA = evalAt(est.asr);
+        const asrAlt2 = Math.atan(1 / (asrFactor + Math.tan(Math.abs(lat - rA.sp.decl) * D2R))) * R2D;
+        const haA2 = hourAngleForAltitude(lat, rA.sp.decl, asrAlt2);
+        const asr = haA2 !== null ? rA.dhuhr + haA2 : null;
+
+        const rM = evalAt(est.maghrib);
+        const haM2 = hourAngleForAltitude(lat, rM.sp.decl, horizonAlt);
+        const maghrib = haM2 !== null ? rM.dhuhr + haM2 : null;
+
+        const rI = evalAt(est.isha);
+        const haI2 = hourAngleForAltitude(lat, rI.sp.decl, -ishaAngle);
+        const isha = haI2 !== null ? rI.dhuhr + haI2 : null;
+
+        const addMin = (v, m) => (v === null ? null : v + (m || 0) / 60.0);
+
+        return {
+          fajr: addMin(fajr, adj.fajr),
+          sunrise: addMin(sunrise, adj.sunrise),
+          dhuhr: addMin(dhuhr, adj.dhuhr),
+          asr: addMin(asr, adj.asr),
+          maghrib: addMin(maghrib, adj.maghrib),
+          isha: addMin(isha, adj.isha),
+          angles: {
+            fajr: -fajrAngle,
+            sunrise: horizonAlt,
+            dhuhr: dhuhrPeakAlt,
+            asr: asrAlt2,
+            maghrib: horizonAlt,
+            isha: -ishaAngle
+          }
+        };
+      }
+
+      function computeQiblaAndDistance(lat, lon) {
+        const kLat = 21.4225 * D2R, kLon = 39.8262 * D2R;
+        const latR = lat * D2R, lonR = lon * D2R;
+        const dLon = kLon - lonR;
+        const y = Math.sin(dLon);
+        const x = Math.cos(latR) * Math.tan(kLat) - Math.sin(latR) * Math.cos(dLon);
+        const bearing = normalizeDeg(Math.atan2(y, x) * R2D);
+
+        // Haversine distance in km
+        const dLat = kLat - latR;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(latR) * Math.cos(kLat) * Math.sin(dLon / 2) ** 2;
+        const distKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return { bearing, distKm };
+      }
+
+      /* =======================================================================
+         3. STATE & PERSISTENCE
+         ======================================================================= */
+      const STORAGE_KEY = 'egas_prayer_dual_v2';
+      const DEFAULT_STATE = {
+        cityId: 'assiut',
+        cityName: 'أسيوط',
+        lat: 27.1809,
+        lon: 31.1837,
+        elev: 70,
+        tzMode: 'auto',
+        asrFactor: 1,
+        fajrAngle: 19.5,
+        ishaAngle: 17.5,
+        useElevDip: false,
+        adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+        format24: false,
+        theme: 'dark',
+        notifEnabled: false,
+        preReminderMin: 0,
+        notifSound: 'melodic',
+        prayerNotifs: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }
+      };
+
+      let state = loadState();
+      let selectedDate = new Date();
+      let monthViewDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+      let simMinutes = null;
+      let deviceHeading = 0;
+      let sensorActive = false;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const p = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...p,
+            adj: { ...DEFAULT_STATE.adj, ...(p.adj || {}) },
+            prayerNotifs: { ...DEFAULT_STATE.prayerNotifs, ...(p.prayerNotifs || {}) }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function getEffectiveTZOffset(d) {
+        if (state.tzMode === '2') return 2;
+        if (state.tzMode === '3') return 3;
+        return -d.getTimezoneOffset() / 60;
+      }
+
+      function getCfgForDate(d) {
+        return {
+          lat: Number(state.lat),
+          lon: Number(state.lon),
+          elev: Number(state.elev),
+          tzOffset: getEffectiveTZOffset(d),
+          fajrAngle: Number(state.fajrAngle),
+          ishaAngle: Number(state.ishaAngle),
+          asrFactor: Number(state.asrFactor),
+          useElevDip: !!state.useElevDip,
+          adj: state.adj
+        };
+      }
+
+      /* =======================================================================
+         4. DUAL-MODE NOTIFICATION ENGINE (WEB/LAPTOP + CAPACITOR ANDROID APK)
+         ======================================================================= */
+      function isCapacitorNative() {
+        return Boolean(
+          window.Capacitor &&
+          ((typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+            (window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications))
+        );
+      }
+
+      function getCapLocalNotifs() {
+        return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+      }
+
+      /**
+       * Synthesize pleasant Web Audio chime (100% offline, zero audio files needed).
+       */
+      function playWebChime(type) {
+        if (type === 'silent') return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          const notes = type === 'melodic'
+            ? [
+                { freq: 440, start: 0.0, dur: 0.45 },
+                { freq: 523.25, start: 0.35, dur: 0.45 },
+                { freq: 659.25, start: 0.72, dur: 0.65 },
+                { freq: 587.33, start: 1.25, dur: 0.8 }
+              ]
+            : [
+                { freq: 587.33, start: 0.0, dur: 0.25 },
+                { freq: 880, start: 0.22, dur: 0.35 }
+              ];
+
+          notes.forEach((n) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type === 'melodic' ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(n.freq, now + n.start);
+            gain.gain.setValueAtTime(0.001, now + n.start);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + n.start + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + n.start + n.dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + n.start);
+            osc.stop(now + n.start + n.dur + 0.05);
+          });
+        } catch (e) {}
+      }
+
+      // Deduplication cache for Web/Laptop mode
+      const firedWebNotifs = new Set();
+
+      function fireWebNotification(title, body) {
+        playWebChime(state.notifSound);
+        showToast(`${title} — ${body}`, false);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(title, { body, dir: 'rtl', lang: 'ar' });
+          } catch (e) {}
+        }
+      }
+
+      function checkWebPrayerTriggers(now) {
+        if (isCapacitorNative() || !state.notifEnabled) return;
+        const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+        const todayPrayers = computePrayerTimes(y, m, d, getCfgForDate(now));
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const dateKey = `${y}-${m}-${d}`;
+
+        PRAYER_META.forEach((pm) => {
+          if (!state.prayerNotifs[pm.key]) return;
+          const pHr = todayPrayers[pm.key];
+          if (pHr === null) return;
+          const pMin = Math.round(pHr * 60);
+
+          // Exact prayer time trigger
+          if (nowMin === pMin) {
+            const idKey = `${dateKey}_${pm.key}_exact`;
+            if (!firedWebNotifs.has(idKey)) {
+              firedWebNotifs.add(idKey);
+              fireWebNotification(`حان الآن وقت صلاة ${pm.name}`, `${state.cityName} — ${formatHours(pHr, state.format24)}`);
+            }
+          }
+
+          // Pre-prayer reminder trigger
+          const pre = Number(state.preReminderMin) || 0;
+          if (pre > 0 && nowMin === pMin - pre) {
+            const idKey = `${dateKey}_${pm.key}_pre${pre}`;
+            if (!firedWebNotifs.has(idKey)) {
+              firedWebNotifs.add(idKey);
+              fireWebNotification(`اقترب وقت صلاة ${pm.name}`, `متبقي ${pre} دقائق على الأذان (${formatHours(pHr, state.format24)})`);
+            }
+          }
+        });
+      }
+
+      /**
+       * Capacitor Native Android APK: Create High-Importance Channel & Schedule 10-Day Exact Alarms
+       */
+      async function scheduleNativeAndroidAlarms(silentMode) {
+        const LN = getCapLocalNotifs();
+        if (!LN) return;
+
+        try {
+          const perm = await LN.checkPermissions();
+          if (perm.display !== 'granted') {
+            if (!silentMode) {
+              const req = await LN.requestPermissions();
+              if (req.display !== 'granted') {
+                showToast('يرجى منح إذن الإشعارات لتفعيل منبّهات أندرويد.', true);
+                return;
+              }
+            } else {
+              return;
+            }
+          }
+
+          // Create high-importance Android notification channel
+          if (typeof LN.createChannel === 'function') {
+            await LN.createChannel({
+              id: 'prayer_adhan_channel',
+              name: 'مواقيت الصلاة والأذان',
+              description: 'تنبيهات دقيقة لمواقيت الصلاة وفق الهيئة المصرية للمساحة',
+              importance: 5,
+              sound: state.notifSound === 'silent' ? undefined : 'adhan',
+              vibration: true,
+              visibility: 1
+            });
+          }
+
+          // Cancel previously scheduled prayer notifications
+          const pending = await LN.getPending();
+          if (pending && pending.notifications && pending.notifications.length > 0) {
+            await LN.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+          }
+
+          if (!state.notifEnabled) {
+            els.nativeQueueCount.textContent = 'المنبّهات المجدولة حالياً: 0 منبّه (التنبيهات متوقفة)';
+            return;
+          }
+
+          const now = new Date();
+          const notifications = [];
+          let notifId = 1000;
+          const preMin = Number(state.preReminderMin) || 0;
+
+          for (let offset = 0; offset < 10; offset++) {
+            const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+            const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+            const p = computePrayerTimes(y, m, d, getCfgForDate(dt));
+
+            PRAYER_META.forEach((pm) => {
+              if (!state.prayerNotifs[pm.key]) return;
+              const pHr = p[pm.key];
+              if (pHr === null) return;
+              const totalMin = Math.round(pHr * 60);
+              const hh = Math.floor(totalMin / 60) % 24;
+              const mm = totalMin % 60;
+              const exactDate = new Date(y, m - 1, d, hh, mm, 0);
+
+              if (exactDate.getTime() > now.getTime() + 5000) {
+                notifications.push({
+                  id: notifId++,
+                  title: `حان الآن وقت صلاة ${pm.name}`,
+                  body: `${state.cityName} — ${formatHours(pHr, state.format24)}`,
+                  channelId: 'prayer_adhan_channel',
+                  sound: state.notifSound === 'silent' ? undefined : 'adhan',
+                  schedule: { at: exactDate, allowWhileIdle: true }
+                });
+              }
+
+              if (preMin > 0) {
+                const preDate = new Date(exactDate.getTime() - preMin * 60000);
+                if (preDate.getTime() > now.getTime() + 5000) {
+                  notifications.push({
+                    id: notifId++,
+                    title: `اقترب وقت صلاة ${pm.name}`,
+                    body: `متبقي ${preMin} دقائق على الأذان (${state.cityName})`,
+                    channelId: 'prayer_adhan_channel',
+                    schedule: { at: preDate, allowWhileIdle: true }
+                  });
+                }
+              }
+            });
+          }
+
+          if (notifications.length > 0) {
+            await LN.schedule({ notifications });
+          }
+
+          els.nativeQueueCount.textContent = `المنبّهات المجدولة حالياً: ${notifications.length} منبّه (لمدة 10 أيام قادمة)`;
+          if (!silentMode) {
+            showToast(`تمت جدولة ${notifications.length} منبّه دقيق على أندرويد بنجاح.`, false);
+          }
+        } catch (err) {
+          if (!silentMode) showToast('تعذر جدولة منبّهات أندرويد: ' + (err.message || err), true);
+        }
+      }
+
+      /**
+       * Generate & Download RFC 5545 .ics Calendar File for the selected month
+       */
+      function exportMonthlyICS() {
+        const y = monthViewDate.getFullYear();
+        const m = monthViewDate.getMonth(); // 0-indexed
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const preMin = Number(state.preReminderMin) || 0;
+
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const fmtICSLocal = (yy, mm, dd, hh, min) => `${yy}${pad2(mm)}${pad2(dd)}T${pad2(hh)}${pad2(min)}00`;
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//EGAS Astronomical Prayer Studio//AR',
+          'CALSCALE:GREGORIAN',
+          `X-WR-CALNAME:مواقيت الصلاة - ${state.cityName}`
+        ];
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(y, m, d);
+          const p = computePrayerTimes(y, m + 1, d, getCfgForDate(dt));
+
+          PRAYER_META.forEach((pm) => {
+            if (!state.prayerNotifs[pm.key]) return;
+            const pHr = p[pm.key];
+            if (pHr === null) return;
+            const totalMin = Math.round(pHr * 60);
+            const hh = Math.floor(totalMin / 60) % 24;
+            const mm = totalMin % 60;
+            const endMin = totalMin + 15;
+            const ehh = Math.floor(endMin / 60) % 24;
+            const emm = endMin % 60;
+
+            lines.push('BEGIN:VEVENT');
+            lines.push(`UID:egas-${y}${pad2(m + 1)}${pad2(d)}-${pm.key}@prayerstudio.local`);
+            lines.push(`DTSTAMP:${stamp}`);
+            lines.push(`DTSTART:${fmtICSLocal(y, m + 1, d, hh, mm)}`);
+            lines.push(`DTEND:${fmtICSLocal(y, m + 1, d, ehh, emm)}`);
+            lines.push(`SUMMARY:صلاة ${pm.name} (${state.cityName})`);
+            lines.push(`DESCRIPTION:مواقيت الصلاة الفلكية وفق الهيئة المصرية العامة للمساحة.`);
+            lines.push('BEGIN:VALARM');
+            lines.push('TRIGGER:PT0M');
+            lines.push('ACTION:DISPLAY');
+            lines.push(`DESCRIPTION:حان الآن وقت صلاة ${pm.name}`);
+            lines.push('END:VALARM');
+
+            if (preMin > 0) {
+              lines.push('BEGIN:VALARM');
+              lines.push(`TRIGGER:-PT${preMin}M`);
+              lines.push('ACTION:DISPLAY');
+              lines.push(`DESCRIPTION:متبقي ${preMin} دقائق على صلاة ${pm.name}`);
+              lines.push('END:VALARM');
+            }
+            lines.push('END:VEVENT');
+          });
+        }
+
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `prayer_alarms_${state.cityId}_${y}_${pad2(m + 1)}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل ملف التقويم (.ics) بنجاح — افتحه على جهازك لإضافة منبّهات الشهر.', false);
+      }
+
+      /* =======================================================================
+         5. FORMATTING HELPERS
+         ======================================================================= */
+      function formatHours(h, use24) {
+        if (h === null || isNaN(h)) return '--:--';
+        let totalMin = Math.round(h * 60);
+        totalMin = ((totalMin % 1440) + 1440) % 1440;
+        const hh = Math.floor(totalMin / 60);
+        const mm = totalMin % 60;
+        const mmStr = String(mm).padStart(2, '0');
+        if (use24) return `${String(hh).padStart(2, '0')}:${mmStr}`;
+        const period = hh >= 12 ? 'م' : 'ص';
+        const h12 = hh % 12 === 0 ? 12 : hh % 12;
+        return `${String(h12).padStart(2, '0')}:${mmStr} ${period}`;
+      }
+
+      function formatDuration(hours) {
+        if (hours === null || isNaN(hours)) return '—';
+        const totalMin = Math.round(hours * 60);
+        return `${Math.floor(totalMin / 60)} س ${totalMin % 60} د`;
+      }
+
+      function getArabicDirection(deg) {
+        const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+        return dirs[Math.round(normalizeDeg(deg) / 45) % 8];
+      }
+
+      function formatDateInput(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getGregorianArabic(d) {
+        try {
+          return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+        } catch (e) { return d.toDateString(); }
+      }
+
+      function getHijriArabic(d) {
+        try {
+          return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        } catch (e) {
+          try {
+            return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+          } catch (err) { return 'التقويم الهجري'; }
+        }
+      }
+
+      function showToast(msg, isError) {
+        const el = document.getElementById('statusToast');
+        el.textContent = msg;
+        el.className = 'status-toast show' + (isError ? ' error' : '');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 4800);
+      }
+
+      /* =======================================================================
+         6. DOM REFERENCES & UI SYNC
+         ======================================================================= */
+      const els = {
+        citySelect: document.getElementById('citySelect'),
+        btnGPS: document.getElementById('btnGPS'),
+        btnFormatToggle: document.getElementById('btnFormatToggle'),
+        btnThemeToggle: document.getElementById('btnThemeToggle'),
+        metaCity: document.getElementById('metaCity'),
+        metaCoords: document.getElementById('metaCoords'),
+        metaGregorian: document.getElementById('metaGregorian'),
+        metaHijri: document.getElementById('metaHijri'),
+        nextPrayerBadge: document.getElementById('nextPrayerBadge'),
+        nextPrayerTimeLabel: document.getElementById('nextPrayerTimeLabel'),
+        countdownTimer: document.getElementById('countdownTimer'),
+        progressFill: document.getElementById('progressFill'),
+        prevPrayerLabel: document.getElementById('prevPrayerLabel'),
+        progressPctLabel: document.getElementById('progressPctLabel'),
+        teleAltitude: document.getElementById('teleAltitude'),
+        teleHorizonState: document.getElementById('teleHorizonState'),
+        teleAzimuth: document.getElementById('teleAzimuth'),
+        teleAzimuthDir: document.getElementById('teleAzimuthDir'),
+        teleNoon: document.getElementById('teleNoon'),
+        teleTZLabel: document.getElementById('teleTZLabel'),
+        teleDaylight: document.getElementById('teleDaylight'),
+        teleMidnightSub: document.getElementById('teleMidnightSub'),
+        prayersGrid: document.getElementById('prayersGrid'),
+        envModeBadge: document.getElementById('envModeBadge'),
+        permStatusText: document.getElementById('permStatusText'),
+        chkMasterNotif: document.getElementById('chkMasterNotif'),
+        selPreReminder: document.getElementById('selPreReminder'),
+        selNotifSound: document.getElementById('selNotifSound'),
+        btnRequestPerm: document.getElementById('btnRequestPerm'),
+        btnTestNotif: document.getElementById('btnTestNotif'),
+        btnExportICSQuick: document.getElementById('btnExportICSQuick'),
+        nativeAndroidPanel: document.getElementById('nativeAndroidPanel'),
+        nativeQueueCount: document.getElementById('nativeQueueCount'),
+        btnRescheduleNative: document.getElementById('btnRescheduleNative'),
+        btnPrevDay: document.getElementById('btnPrevDay'),
+        btnToday: document.getElementById('btnToday'),
+        btnNextDay: document.getElementById('btnNextDay'),
+        datePicker: document.getElementById('datePicker'),
+        lastThirdPill: document.getElementById('lastThirdPill'),
+        solarSvg: document.getElementById('solarSvg'),
+        simSlider: document.getElementById('simSlider'),
+        simReadout: document.getElementById('simReadout'),
+        btnResetNow: document.getElementById('btnResetNow'),
+        detDecl: document.getElementById('detDecl'),
+        detEoT: document.getElementById('detEoT'),
+        detShadow: document.getElementById('detShadow'),
+        qiblaSvgContainer: document.getElementById('qiblaSvgContainer'),
+        btnSensorToggle: document.getElementById('btnSensorToggle'),
+        sensorStatus: document.getElementById('sensorStatus'),
+        qiblaBearingVal: document.getElementById('qiblaBearingVal'),
+        qiblaDirText: document.getElementById('qiblaDirText'),
+        qiblaDistVal: document.getElementById('qiblaDistVal'),
+        qiblaMyCoords: document.getElementById('qiblaMyCoords'),
+        qiblaMyCity: document.getElementById('qiblaMyCity'),
+        btnPrevMonth: document.getElementById('btnPrevMonth'),
+        btnNextMonth: document.getElementById('btnNextMonth'),
+        monthTitle: document.getElementById('monthTitle'),
+        monthTableBody: document.getElementById('monthTableBody'),
+        btnExportCSV: document.getElementById('btnExportCSV'),
+        btnExportICSTab: document.getElementById('btnExportICSTab'),
+        btnResetEGAS: document.getElementById('btnResetEGAS'),
+        inpLat: document.getElementById('inpLat'),
+        inpLon: document.getElementById('inpLon'),
+        inpElev: document.getElementById('inpElev'),
+        selTZ: document.getElementById('selTZ'),
+        selAsr: document.getElementById('selAsr'),
+        chkElevDip: document.getElementById('chkElevDip'),
+        inpFajrAngle: document.getElementById('inpFajrAngle'),
+        inpIshaAngle: document.getElementById('inpIshaAngle'),
+        adjFajr: document.getElementById('adjFajr'),
+        adjSunrise: document.getElementById('adjSunrise'),
+        adjDhuhr: document.getElementById('adjDhuhr'),
+        adjAsr: document.getElementById('adjAsr'),
+        adjMaghrib: document.getElementById('adjMaghrib'),
+        adjIsha: document.getElementById('adjIsha')
+      };
+
+      function populateCities() {
+        els.citySelect.innerHTML = '';
+        EGYPT_CITIES.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.name} (${c.lat.toFixed(2)}°N, ${c.lon.toFixed(2)}°E)`;
+          els.citySelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = 'custom';
+        customOpt.textContent = 'موقع مخصص (إحداثيات يدوية / GPS)';
+        els.citySelect.appendChild(customOpt);
+        els.citySelect.value = state.cityId;
+      }
+
+      function syncUIControls() {
+        els.inpLat.value = state.lat;
+        els.inpLon.value = state.lon;
+        els.inpElev.value = state.elev;
+        els.selTZ.value = state.tzMode;
+        els.selAsr.value = String(state.asrFactor);
+        els.chkElevDip.checked = !!state.useElevDip;
+        els.inpFajrAngle.value = state.fajrAngle;
+        els.inpIshaAngle.value = state.ishaAngle;
+        els.adjFajr.value = state.adj.fajr;
+        els.adjSunrise.value = state.adj.sunrise;
+        els.adjDhuhr.value = state.adj.dhuhr;
+        els.adjAsr.value = state.adj.asr;
+        els.adjMaghrib.value = state.adj.maghrib;
+        els.adjIsha.value = state.adj.isha;
+
+        els.chkMasterNotif.checked = !!state.notifEnabled;
+        els.selPreReminder.value = String(state.preReminderMin);
+        els.selNotifSound.value = state.notifSound;
+        els.datePicker.value = formatDateInput(selectedDate);
+
+        document.documentElement.setAttribute('data-theme', state.theme);
+        els.btnThemeToggle.textContent = state.theme === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+        els.btnFormatToggle.textContent = state.format24 ? 'نظام 24 ساعة' : 'نظام 12 ساعة';
+        updateEnvironmentUI();
+      }
+
+      async function updateEnvironmentUI() {
+        if (isCapacitorNative()) {
+          els.envModeBadge.textContent = '📱 وضع تطبيق أندرويد الأصلي — منبّهات دقيقة أوفلاين (Exact Alarms)';
+          els.envModeBadge.className = 'pill pill-emerald';
+          els.nativeAndroidPanel.style.display = 'flex';
+          const LN = getCapLocalNotifs();
+          try {
+            const p = await LN.checkPermissions();
+            els.permStatusText.textContent = p.display === 'granted' ? 'حالة الإذن: مسموح ✓' : 'حالة الإذن: يحتاج موافقة';
+          } catch (e) {}
+        } else {
+          els.envModeBadge.textContent = '💻 وضع المتصفح (اللابتوب) — تنبيهات فورية + تصدير التقويم';
+          els.envModeBadge.className = 'pill pill-gold';
+          els.nativeAndroidPanel.style.display = 'none';
+          if ('Notification' in window) {
+            const map = { granted: 'مسموح ✓', denied: 'مرفوض (فعّله من إعدادات المتصفح)', default: 'لم يُطلب بعد' };
+            els.permStatusText.textContent = `حالة الإذن: ${map[Notification.permission] || Notification.permission}`;
+          } else {
+            els.permStatusText.textContent = 'حالة الإذن: المتصفح لا يدعم Web Notifications';
+          }
+        }
+      }
+
+      /* =======================================================================
+         7. CORE RENDERING
+         ======================================================================= */
+      let cachedDayPrayers = null;
+      let cachedNextDayPrayers = null;
+      let cachedQibla = { bearing: 135, distKm: 1000 };
+
+      function renderAll() {
+        const y = selectedDate.getFullYear();
+        const m = selectedDate.getMonth() + 1;
+        const d = selectedDate.getDate();
+        const cfg = getCfgForDate(selectedDate);
+
+        cachedDayPrayers = computePrayerTimes(y, m, d, cfg);
+        const tomorrow = new Date(y, m - 1, d + 1);
+        cachedNextDayPrayers = computePrayerTimes(tomorrow.getFullYear(), tomorrow.getMonth() + 1, tomorrow.getDate(), getCfgForDate(tomorrow));
+        cachedQibla = computeQiblaAndDistance(cfg.lat, cfg.lon);
+
+        els.metaCity.textContent = `📍 ${state.cityName}`;
+        els.metaCoords.textContent = `${cfg.lat.toFixed(4)}° N, ${cfg.lon.toFixed(4)}° E`;
+        els.metaGregorian.textContent = getGregorianArabic(selectedDate);
+        els.metaHijri.textContent = getHijriArabic(selectedDate);
+        els.teleTZLabel.textContent = `التوقيت: UTC+${cfg.tzOffset}`;
+        els.teleNoon.textContent = formatHours(cachedDayPrayers.dhuhr, state.format24);
+
+        if (cachedDayPrayers.sunrise !== null && cachedDayPrayers.maghrib !== null) {
+          els.teleDaylight.textContent = formatDuration(cachedDayPrayers.maghrib - cachedDayPrayers.sunrise);
+        }
+
+        if (cachedDayPrayers.maghrib !== null && cachedNextDayPrayers.fajr !== null) {
+          const nightLen = (24 - cachedDayPrayers.maghrib) + cachedNextDayPrayers.fajr;
+          const midnight = (cachedDayPrayers.maghrib + nightLen / 2) % 24;
+          const lastThird = (cachedDayPrayers.maghrib + (nightLen * 2) / 3) % 24;
+          els.teleMidnightSub.textContent = `منتصف الليل: ${formatHours(midnight, state.format24)}`;
+          els.lastThirdPill.textContent = `✨ الثلث الأخير من الليل: ${formatHours(lastThird, state.format24)}`;
+        }
+
+        renderQiblaSection();
+        renderMonthlySchedule();
+        updateLiveTick();
+      }
+
+      function renderPrayerCards(activeKey) {
+        const p = cachedDayPrayers;
+        const angleLabels = {
+          fajr: `زاوية ${p.angles.fajr.toFixed(1)}°`,
+          sunrise: `أفق ${p.angles.sunrise.toFixed(2)}°`,
+          dhuhr: `ذروة +${p.angles.dhuhr.toFixed(1)}°`,
+          asr: `ظل +${p.angles.asr.toFixed(1)}°`,
+          maghrib: `أفق ${p.angles.maghrib.toFixed(2)}°`,
+          isha: `زاوية ${p.angles.isha.toFixed(1)}°`
+        };
+
+        els.prayersGrid.innerHTML = PRAYER_META.map((pm) => {
+          const isOn = !!state.prayerNotifs[pm.key];
+          return `
+            <div class="prayer-card ${pm.key === activeKey ? 'active' : ''}">
+              <button class="bell-btn ${isOn ? 'on' : 'off'}" data-bell="${pm.key}" title="${isOn ? 'إيقاف تنبيه' : 'تفعيل تنبيه'} ${pm.name}" aria-label="تنبيه ${pm.name}">
+                ${isOn ? '🔔' : '🔕'}
+              </button>
+              <div class="prayer-icon" aria-hidden="true">${pm.icon}</div>
+              <div class="prayer-name">${pm.name}</div>
+              <div class="prayer-time">${formatHours(p[pm.key], state.format24)}</div>
+              <div class="prayer-angle">${angleLabels[pm.key]}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderQiblaSection() {
+        const { bearing, distKm } = cachedQibla;
+        els.qiblaBearingVal.textContent = `${bearing.toFixed(1)}°`;
+        els.qiblaDirText.textContent = `${getArabicDirection(bearing)} من الشمال الحقيقي`;
+        els.qiblaDistVal.textContent = `${Math.round(distKm).toLocaleString('ar-EG')} كم`;
+        els.qiblaMyCoords.textContent = `${Number(state.lat).toFixed(4)}° N, ${Number(state.lon).toFixed(4)}° E`;
+        els.qiblaMyCity.textContent = state.cityName;
+
+        const rot = sensorActive ? bearing - deviceHeading : bearing;
+        els.qiblaSvgContainer.innerHTML = `
+          <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="بوصلة اتجاه القبلة">
+            <circle cx="110" cy="110" r="100" fill="rgba(15,23,42,0.65)" stroke="rgba(148,163,184,0.35)" stroke-width="2.5" />
+            <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(148,163,184,0.18)" stroke-dasharray="4,4" />
+            <text x="110" y="26" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="800">ش</text>
+            <text x="110" y="204" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">ج</text>
+            <text x="198" y="115" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">ق</text>
+            <text x="22" y="115" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">غ</text>
+            <g transform="rotate(${rot.toFixed(1)} 110 110)">
+              <polygon points="110,32 122,110 110,96 98,110" fill="#10b981" />
+              <polygon points="110,188 118,110 110,122 102,110" fill="rgba(148,163,184,0.4)" />
+              <circle cx="110" cy="110" r="9" fill="#f59e0b" stroke="#090e1a" stroke-width="2" />
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderSolarChart(currentLocalHours) {
+        const y = selectedDate.getFullYear(), m = selectedDate.getMonth() + 1, d = selectedDate.getDate();
+        const cfg = getCfgForDate(selectedDate);
+        const p = cachedDayPrayers;
+
+        const W = 900, H = 300, padL = 48, padR = 20, padT = 22, padB = 34;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const minAlt = -75, maxAlt = 90;
+        const xOf = (hr) => padL + (hr / 24) * plotW;
+        const yOf = (alt) => padT + ((maxAlt - alt) / (maxAlt - minAlt)) * plotH;
+
+        const pts = [];
+        for (let i = 0; i <= 96; i++) {
+          const hr = (i / 96) * 24;
+          const res = getSunAltAz(y, m, d, hr, cfg.tzOffset, cfg.lat, cfg.lon);
+          pts.push(`${i === 0 ? 'M' : 'L'}${xOf(hr).toFixed(1)},${yOf(res.alt).toFixed(1)}`);
+        }
+
+        const y0 = yOf(0), yIsha = yOf(p.angles.isha), yFajr = yOf(p.angles.fajr);
+        const nowSun = getSunAltAz(y, m, d, currentLocalHours, cfg.tzOffset, cfg.lat, cfg.lon);
+        const sunX = xOf(currentLocalHours), sunY = yOf(nowSun.alt);
+
+        const colors = { fajr: '#818cf8', sunrise: '#fbbf24', dhuhr: '#f59e0b', asr: '#38bdf8', maghrib: '#fb7185', isha: '#a78bfa' };
+        const markersSvg = PRAYER_META.map((pm) => {
+          const hr = p[pm.key];
+          if (hr === null) return '';
+          const res = getSunAltAz(y, m, d, hr, cfg.tzOffset, cfg.lat, cfg.lon);
+          const mx = xOf(hr), my = yOf(res.alt);
+          return `
+            <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="${colors[pm.key]}" stroke="#090e1a" stroke-width="1.5" />
+            <text x="${mx.toFixed(1)}" y="${(my - 9).toFixed(1)}" text-anchor="middle" fill="${colors[pm.key]}" font-size="11" font-weight="700">${pm.name}</text>
+          `;
+        }).join('');
+
+        let xTicks = '';
+        for (let h = 0; h <= 24; h += 3) {
+          const tx = xOf(h);
+          xTicks += `<line x1="${tx}" y1="${padT}" x2="${tx}" y2="${H - padB}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,3" />
+            <text x="${tx}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="11">${String(h).padStart(2, '0')}:00</text>`;
+        }
+
+        els.solarSvg.innerHTML = `
+          <defs>
+            <linearGradient id="dayGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.04" />
+            </linearGradient>
+            <linearGradient id="twiGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#090e1a" stop-opacity="0.05" />
+            </linearGradient>
+          </defs>
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0, y0 - padT)}" fill="url(#dayGlow)" />
+          <rect x="${padL}" y="${y0}" width="${plotW}" height="${Math.max(0, yFajr - y0)}" fill="url(#twiGlow)" />
+          ${xTicks}
+          <line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="#94a3b8" stroke-width="1.3" />
+          <text x="${padL - 6}" y="${(y0 + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10.5">0°</text>
+          <line x1="${padL}" y1="${yIsha.toFixed(1)}" x2="${W - padR}" y2="${yIsha.toFixed(1)}" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,4" opacity="0.7" />
+          <line x1="${padL}" y1="${yFajr.toFixed(1)}" x2="${W - padR}" y2="${yFajr.toFixed(1)}" stroke="#818cf8" stroke-width="1" stroke-dasharray="4,4" opacity="0.7" />
+          <path d="${pts.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" />
+          ${markersSvg}
+          <line x1="${sunX.toFixed(1)}" y1="${padT}" x2="${sunX.toFixed(1)}" y2="${H - padB}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.8" />
+          <circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="8" fill="#f59e0b" opacity="0.35" />
+          <circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="4.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+          <text x="${Math.min(W - 70, Math.max(padL + 55, sunX)).toFixed(1)}" y="${Math.max(padT + 14, sunY - 12).toFixed(1)}" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="800">
+            ${nowSun.alt >= 0 ? '+' : ''}${nowSun.alt.toFixed(1)}°
+          </text>
+        `;
+      }
+
+      function renderMonthlySchedule() {
+        const y = monthViewDate.getFullYear(), m = monthViewDate.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const today = new Date();
+        els.monthTitle.textContent = new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' }).format(monthViewDate);
+
+        let html = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(y, m, d);
+          const p = computePrayerTimes(y, m + 1, d, getCfgForDate(dt));
+          const isToday = dt.getFullYear() === today.getFullYear() && dt.getMonth() === today.getMonth() && dt.getDate() === today.getDate();
+          const dayName = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(dt);
+          html += `
+            <tr class="${isToday ? 'today-row' : ''}">
+              <td>${dayName}</td>
+              <td dir="ltr">${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}</td>
+              <td dir="ltr">${formatHours(p.fajr, state.format24)}</td>
+              <td dir="ltr">${formatHours(p.sunrise, state.format24)}</td>
+              <td dir="ltr">${formatHours(p.dhuhr, state.format24)}</td>
+              <td dir="ltr">${formatHours(p.asr, state.format24)}</td>
+              <td dir="ltr">${formatHours(p.maghrib, state.format24)}</td>
+              <td dir="ltr">${formatHours(p.isha, state.format24)}</td>
+            </tr>
+          `;
+        }
+        els.monthTableBody.innerHTML = html;
+      }
+
+      function exportMonthlyCSV() {
+        const y = monthViewDate.getFullYear(), m = monthViewDate.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const lines = ['اليوم,التاريخ,الفجر,الشروق,الظهر,العصر,المغرب,العشاء'];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(y, m, d);
+          const p = computePrayerTimes(y, m + 1, d, getCfgForDate(dt));
+          const dayName = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(dt);
+          lines.push([
+            dayName,
+            `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+            formatHours(p.fajr, state.format24),
+            formatHours(p.sunrise, state.format24),
+            formatHours(p.dhuhr, state.format24),
+            formatHours(p.asr, state.format24),
+            formatHours(p.maghrib, state.format24),
+            formatHours(p.isha, state.format24)
+          ].join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `imsakiya_${state.cityId}_${y}_${String(m + 1).padStart(2, '0')}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function updateLiveTick() {
+        if (!cachedDayPrayers) return;
+        const now = new Date();
+        checkWebPrayerTriggers(now);
+
+        const cfg = getCfgForDate(selectedDate);
+        const nowLocalHours = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+        const activeHours = simMinutes !== null ? simMinutes / 60 : nowLocalHours;
+
+        if (simMinutes === null) {
+          els.simSlider.value = Math.floor(nowLocalHours * 60);
+          els.simReadout.textContent = `الآن (${formatHours(nowLocalHours, state.format24)})`;
+        } else {
+          els.simReadout.textContent = `محاكاة: ${formatHours(activeHours, state.format24)}`;
+        }
+
+        const sun = getSunAltAz(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate(), activeHours, cfg.tzOffset, cfg.lat, cfg.lon);
+        els.teleAltitude.textContent = `${sun.alt >= 0 ? '+' : ''}${sun.alt.toFixed(2)}°`;
+        els.teleHorizonState.textContent = sun.alt >= 0 ? 'فوق الأفق (نهار)' : 'تحت الأفق (ليل/شفق)';
+        els.teleAzimuth.textContent = `${sun.az.toFixed(1)}°`;
+        els.teleAzimuthDir.textContent = getArabicDirection(sun.az);
+        els.detDecl.textContent = `${sun.decl >= 0 ? '+' : ''}${sun.decl.toFixed(2)}°`;
+        els.detEoT.textContent = `${sun.eotMinutes >= 0 ? '+' : ''}${sun.eotMinutes.toFixed(2)} د`;
+        els.detShadow.textContent = sun.shadowRatio !== null ? `${sun.shadowRatio.toFixed(2)}×` : 'تحت الأفق';
+
+        const seq = PRAYER_META.map((pm) => ({ key: pm.key, name: pm.name, hr: cachedDayPrayers[pm.key] })).filter((x) => x.hr !== null);
+        let nextObj = seq.find((x) => x.hr > activeHours);
+        let prevObj = null;
+
+        if (nextObj) {
+          const idx = seq.indexOf(nextObj);
+          prevObj = idx > 0 ? seq[idx - 1] : { name: 'العشاء (أمس)', hr: (cachedDayPrayers.isha || 19) - 24 };
+        } else {
+          nextObj = { key: 'fajr', name: 'الفجر (غداً)', hr: (cachedNextDayPrayers.fajr || 5) + 24 };
+          prevObj = seq[seq.length - 1] || { name: 'العشاء', hr: 19 };
+        }
+
+        const diffSec = Math.max(0, Math.round((nextObj.hr - activeHours) * 3600));
+        const hh = Math.floor(diffSec / 3600), mm = Math.floor((diffSec % 3600) / 60), ss = diffSec % 60;
+        els.nextPrayerBadge.textContent = `الصلاة القادمة: ${nextObj.name}`;
+        els.nextPrayerTimeLabel.textContent = formatHours(nextObj.hr % 24, state.format24);
+        els.countdownTimer.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+
+        const span = Math.max(0.01, nextObj.hr - prevObj.hr);
+        const pct = Math.max(0, Math.min(100, ((activeHours - prevObj.hr) / span) * 100));
+        els.progressFill.style.width = `${pct.toFixed(1)}%`;
+        els.prevPrayerLabel.textContent = `من ${prevObj.name}`;
+        els.progressPctLabel.textContent = `${pct.toFixed(0)}%`;
+
+        renderPrayerCards(nextObj.key);
+        renderSolarChart(activeHours);
+      }
+
+      /* =======================================================================
+         8. EVENT LISTENERS
+         ======================================================================= */
+      function onConfigUpdated() {
+        saveState();
+        renderAll();
+        if (isCapacitorNative()) scheduleNativeAndroidAlarms(true);
+      }
+
+      // Tabs switching
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // Per-prayer bell toggle via event delegation
+      els.prayersGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.bell-btn');
+        if (!btn) return;
+        const key = btn.dataset.bell;
+        state.prayerNotifs[key] = !state.prayerNotifs[key];
+        onConfigUpdated();
+        const pm = PRAYER_META.find((x) => x.key === key);
+        showToast(`${state.prayerNotifs[key] ? 'تم تفعيل' : 'تم إيقاف'} تنبيه صلاة ${pm.name}.`, false);
+      });
+
+      // City & GPS
+      els.citySelect.addEventListener('change', () => {
+        const found = EGYPT_CITIES.find((c) => c.id === els.citySelect.value);
+        if (found) {
+          state.cityId = found.id;
+          state.cityName = found.name;
+          state.lat = found.lat;
+          state.lon = found.lon;
+          state.elev = found.elev;
+          syncUIControls();
+          onConfigUpdated();
+          showToast(`تم اختيار مدينة ${found.name} وتحديث المواقيت.`, false);
+        }
+      });
+
+      els.btnGPS.addEventListener('click', () => {
+        if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS.', true); return; }
+        showToast('جارٍ تحديد موقعك الجغرافي بدقة...', false);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            state.cityId = 'custom';
+            state.cityName = 'موقعي الحالي (GPS)';
+            state.lat = Number(pos.coords.latitude.toFixed(5));
+            state.lon = Number(pos.coords.longitude.toFixed(5));
+            if (pos.coords.altitude !== null && !isNaN(pos.coords.altitude)) state.elev = Math.max(0, Math.round(pos.coords.altitude));
+            els.citySelect.value = 'custom';
+            syncUIControls();
+            onConfigUpdated();
+            showToast(`تم تحديث الإحداثيات بنجاح (${state.lat}°N, ${state.lon}°E).`, false);
+          },
+          () => showToast('تعذر الوصول للموقع — تأكد من تفعيل GPS ومنح الإذن.', true),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      // Theme & 12/24h
+      els.btnThemeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        syncUIControls();
+      });
+
+      els.btnFormatToggle.addEventListener('click', () => {
+        state.format24 = !state.format24;
+        saveState();
+        syncUIControls();
+        renderAll();
+      });
+
+      // Notification Controls
+      els.chkMasterNotif.addEventListener('change', () => {
+        state.notifEnabled = els.chkMasterNotif.checked;
+        saveState();
+        if (isCapacitorNative()) {
+          scheduleNativeAndroidAlarms(false);
+        } else if (state.notifEnabled && 'Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().then(updateEnvironmentUI);
+        }
+      });
+
+      els.selPreReminder.addEventListener('change', () => {
+        state.preReminderMin = Number(els.selPreReminder.value) || 0;
+        onConfigUpdated();
+      });
+
+      els.selNotifSound.addEventListener('change', () => {
+        state.notifSound = els.selNotifSound.value;
+        onConfigUpdated();
+      });
+
+      els.btnRequestPerm.addEventListener('click', async () => {
+        if (isCapacitorNative()) {
+          const LN = getCapLocalNotifs();
+          await LN.requestPermissions();
+          updateEnvironmentUI();
+          scheduleNativeAndroidAlarms(false);
+        } else if ('Notification' in window) {
+          const res = await Notification.requestPermission();
+          updateEnvironmentUI();
+          showToast(res === 'granted' ? 'تم منح إذن الإشعارات بنجاح ✓' : 'لم يتم منح إذن الإشعارات.', res !== 'granted');
+        }
+      });
+
+      els.btnTestNotif.addEventListener('click', async () => {
+        if (isCapacitorNative()) {
+          const LN = getCapLocalNotifs();
+          try {
+            await LN.schedule({
+              notifications: [{
+                id: 99999,
+                title: 'اختبار تنبيه مواقيت الصلاة',
+                body: `منبّه أندرويد يعمل بنجاح (${state.cityName})`,
+                channelId: 'prayer_adhan_channel',
+                schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true }
+              }]
+            });
+            showToast('سيصلك إشعار تجريبي بعد 3 ثوانٍ...', false);
+          } catch (e) { showToast('تعذر إرسال الإشعار التجريبي.', true); }
+        } else {
+          fireWebNotification('اختبار تنبيه مواقيت الصلاة', `التنبيهات والصوت يعملان بنجاح (${state.cityName})`);
+        }
+      });
+
+      els.btnRescheduleNative.addEventListener('click', () => scheduleNativeAndroidAlarms(false));
+      els.btnExportICSQuick.addEventListener('click', exportMonthlyICS);
+      els.btnExportICSTab.addEventListener('click', exportMonthlyICS);
+      els.btnExportCSV.addEventListener('click', exportMonthlyCSV);
+
+      // Date & Month Navigation
+      els.btnPrevDay.addEventListener('click', () => {
+        selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() - 1);
+        els.datePicker.value = formatDateInput(selectedDate);
+        renderAll();
+      });
+      els.btnNextDay.addEventListener('click', () => {
+        selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + 1);
+        els.datePicker.value = formatDateInput(selectedDate);
+        renderAll();
+      });
+      els.btnToday.addEventListener('click', () => {
+        selectedDate = new Date();
+        simMinutes = null;
+        els.datePicker.value = formatDateInput(selectedDate);
+        renderAll();
+      });
+      els.datePicker.addEventListener('change', () => {
+        if (!els.datePicker.value) return;
+        const [yy, mm, dd] = els.datePicker.value.split('-').map(Number);
+        selectedDate = new Date(yy, mm - 1, dd);
+        renderAll();
+      });
+
+      els.btnPrevMonth.addEventListener('click', () => {
+        monthViewDate = new Date(monthViewDate.getFullYear(), monthViewDate.getMonth() - 1, 1);
+        renderMonthlySchedule();
+      });
+      els.btnNextMonth.addEventListener('click', () => {
+        monthViewDate = new Date(monthViewDate.getFullYear(), monthViewDate.getMonth() + 1, 1);
+        renderMonthlySchedule();
+      });
+
+      // Solar Slider
+      els.simSlider.addEventListener('input', () => { simMinutes = Number(els.simSlider.value); updateLiveTick(); });
+      els.btnResetNow.addEventListener('click', () => { simMinutes = null; updateLiveTick(); });
+
+      // Qibla DeviceOrientation Sensor
+      function handleOrientation(e) {
+        let heading = null;
+        if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
+        else if (typeof e.alpha === 'number') heading = 360 - e.alpha;
+        if (heading !== null) {
+          deviceHeading = normalizeDeg(heading);
+          renderQiblaSection();
+        }
+      }
+
+      els.btnSensorToggle.addEventListener('click', async () => {
+        if (sensorActive) {
+          window.removeEventListener('deviceorientation', handleOrientation, true);
+          sensorActive = false;
+          els.btnSensorToggle.textContent = '🧭 تفعيل حساس البوصلة (الموبايل)';
+          els.sensorStatus.textContent = 'البوصلة ثابتة نحو الشمال الحقيقي';
+          renderQiblaSection();
+          return;
+        }
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const res = await DeviceOrientationEvent.requestPermission();
+            if (res !== 'granted') { showToast('تم رفض إذن حساس البوصلة.', true); return; }
+          }
+          window.addEventListener('deviceorientation', handleOrientation, true);
+          sensorActive = true;
+          els.btnSensorToggle.textContent = '⏹️ إيقاف حساس البوصلة';
+          els.sensorStatus.textContent = 'حساس البوصلة نشط — حرّك الهاتف لتحديد القبلة';
+        } catch (e) {
+          showToast('حساس البوصلة غير مدعوم على هذا الجهاز.', true);
+        }
+      });
+
+      // Astronomical Settings
+      els.btnResetEGAS.addEventListener('click', () => {
+        state.fajrAngle = 19.5;
+        state.ishaAngle = 17.5;
+        state.asrFactor = 1;
+        state.useElevDip = false;
+        state.adj = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+        syncUIControls();
+        onConfigUpdated();
+        showToast('تمت استعادة معايير الهيئة المصرية العامة للمساحة.', false);
+      });
+
+      [
+        els.inpLat, els.inpLon, els.inpElev, els.selTZ, els.selAsr,
+        els.chkElevDip, els.inpFajrAngle, els.inpIshaAngle,
+        els.adjFajr, els.adjSunrise, els.adjDhuhr, els.adjAsr, els.adjMaghrib, els.adjIsha
+      ].forEach((el) => {
+        el.addEventListener('change', () => {
+          if (el === els.inpLat || el === els.inpLon) {
+            state.cityId = 'custom';
+            state.cityName = 'إحداثيات مخصصة';
+            els.citySelect.value = 'custom';
+          }
+          state.lat = Number(els.inpLat.value) || 27.1809;
+          state.lon = Number(els.inpLon.value) || 31.1837;
+          state.elev = Math.max(0, Number(els.inpElev.value) || 0);
+          state.tzMode = els.selTZ.value;
+          state.asrFactor = Number(els.selAsr.value) || 1;
+          state.useElevDip = els.chkElevDip.checked;
+          state.fajrAngle = Number(els.inpFajrAngle.value) || 19.5;
+          state.ishaAngle = Number(els.inpIshaAngle.value) || 17.5;
+          state.adj = {
+            fajr: Number(els.adjFajr.value) || 0,
+            sunrise: Number(els.adjSunrise.value) || 0,
+            dhuhr: Number(els.adjDhuhr.value) || 0,
+            asr: Number(els.adjAsr.value) || 0,
+            maghrib: Number(els.adjMaghrib.value) || 0,
+            isha: Number(els.adjIsha.value) || 0
+          };
+          onConfigUpdated();
+        });
+      });
+
+      /* =======================================================================
+         9. BOOTSTRAP
+         ======================================================================= */
+      populateCities();
+      syncUIControls();
+      renderAll();
+      if (isCapacitorNative() && state.notifEnabled) scheduleNativeAndroidAlarms(true);
+      setInterval(updateLiveTick, 1000);
+    })();
+  </script>
+</body>
+</html>

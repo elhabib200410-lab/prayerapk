@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">مواقيت الصلاة الفلكية</string>
+    <string name="title_activity_main">مواقيت الصلاة الفلكية</string>
+    <string name="package_name">com.egas.prayertimes</string>
+    <string name="custom_url_scheme">com.egas.prayertimes</string>
+</resources>

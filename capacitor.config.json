@@ -1,0 +1,14 @@
+{
+  "appId": "com.egas.prayertimes",
+  "appName": "مواقيت الصلاة الفلكية",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "sound": "adhan",
+      "vibration": true
+    }
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
